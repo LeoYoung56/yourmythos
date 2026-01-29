@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小说详情 - Your Mythos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <link href="/css/layout.css" rel="stylesheet">
+    <style>
+        .novel-detail-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+        
+        .detail-tabs {
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+        
+        .detail-tabs .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #6b7280;
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+        }
+        
+        .detail-tabs .nav-link.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: transparent;
+        }
+        
+        .detail-tabs .nav-link:hover {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            min-height: 400px;
+        }
+        
+        .info-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-value {
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="content-wrapper">
+            <div class="novel-detail-header">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h1 class="mb-2" id="novelTitle">加载中...</h1>
+                        <p class="mb-0 opacity-75" id="novelDescription">加载中...</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-light" id="editBtn">
+                            <i class="bi bi-pencil me-1"></i>编辑
+                        </a>
+                        <a href="#" class="btn btn-light" id="generateBtn">
+                            <i class="bi bi-play-circle me-1"></i>生成
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 标签页 -->
+            <ul class="nav nav-tabs detail-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
+                        <i class="bi bi-info-circle me-1"></i>基本信息
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="chapters-tab" data-bs-toggle="tab" data-bs-target="#chapters" type="button" role="tab">
+                        <i class="bi bi-list-ul me-1"></i>章节列表
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="characters-tab" data-bs-toggle="tab" data-bs-target="#characters" type="button" role="tab">
+                        <i class="bi bi-people me-1"></i>角色
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="locations-tab" data-bs-toggle="tab" data-bs-target="#locations" type="button" role="tab">
+                        <i class="bi bi-geo-alt me-1"></i>地点
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="worldview-tab" data-bs-toggle="tab" data-bs-target="#worldview" type="button" role="tab">
+                        <i class="bi bi-globe me-1"></i>世界观
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="themes-tab" data-bs-toggle="tab" data-bs-target="#themes" type="button" role="tab">
+                        <i class="bi bi-journal-bookmark me-1"></i>母题
+                    </button>
+                </li>
+            </ul>
+            
+            <!-- 标签页内容 -->
+            <div class="tab-content">
+                <!-- 基本信息 -->
+                <div class="tab-pane fade show active" id="info" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="info-item">
+                                <div class="info-label">状态</div>
+                                <div class="info-value">
+                                    <span class="badge bg-secondary" id="novelStatus">加载中...</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">类型</div>
+                                <div class="info-value" id="novelGenre">加载中...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">总章节数</div>
+                                <div class="info-value" id="totalChapters">0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">总字数</div>
+                                <div class="info-value" id="totalWords">0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">完成度</div>
+                                <div class="info-value">
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar" id="completionBar" style="width: 0%"></div>
+                                    </div>
+                                    <span id="completionRate">0%</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">创建时间</div>
+                                <div class="info-value" id="createdAt">-</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">更新时间</div>
+                                <div class="info-value" id="updatedAt">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 章节列表 -->
+                <div class="tab-pane fade" id="chapters" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">章节列表</h5>
+                                <a href="#" class="btn btn-sm btn-primary" id="viewCatalogBtn">
+                                    <i class="bi bi-list-ul me-1"></i>查看目录
+                                </a>
+                            </div>
+                            <div id="chaptersList">
+                                <div class="text-center py-5">
+                                    <div class="loading-spinner"></div>
+                                    <p class="text-muted mt-3">加载中...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 角色 -->
+                <div class="tab-pane fade" id="characters" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">角色列表</h5>
+                                <button class="btn btn-sm btn-primary" onclick="createCharacter()">
+                                    <i class="bi bi-plus-lg me-1"></i>添加角色
+                                </button>
+                            </div>
+                            <div id="charactersList">
+                                <div class="text-center py-5 text-muted">
+                                    <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="mt-3">暂无角色</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 地点 -->
+                <div class="tab-pane fade" id="locations" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">地点列表</h5>
+                                <button class="btn btn-sm btn-primary" onclick="createLocation()">
+                                    <i class="bi bi-plus-lg me-1"></i>添加地点
+                                </button>
+                            </div>
+                            <div id="locationsList">
+                                <div class="text-center py-5 text-muted">
+                                    <i class="bi bi-geo-alt" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="mt-3">暂无地点</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 世界观 -->
+                <div class="tab-pane fade" id="worldview" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="worldviewContent">
+                                <div class="text-center py-5 text-muted">
+                                    <i class="bi bi-globe" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="mt-3">世界观尚未定义</p>
+                                    <a href="#" class="btn btn-primary mt-3" id="defineWorldviewBtn">
+                                        <i class="bi bi-plus-lg me-2"></i>定义世界观
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 母题 -->
+                <div class="tab-pane fade" id="themes" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3">母题列表 (Mythos)</h5>
+                            <div id="themesList">
+                                <div class="text-center py-5 text-muted">
+                                    <i class="bi bi-journal-bookmark" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="mt-3">正在加载母题...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/layout.js"></script>
+    <script>
+        let novelId = null;
+        
+        // 获取URL参数
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        function getNovelIdFromPath() {
+            const path = window.location.pathname;
+            const match = path.match(/\/novels\/([^\/]+)\/detail/);
+            return match ? match[1] : null;
+        }
+        
+        // 页面加载
+        window.onload = function() {
+            novelId = getNovelIdFromPath() || getUrlParameter('novelId');
+            
+            if (novelId) {
+                loadNovelDetail();
+                loadChapters();
+                loadCharacters();
+                loadLocations();
+                loadWorldview();
+                loadThemes();
+                
+                // 设置按钮链接
+                document.getElementById('editBtn').href = `/novels/new-simple.html?novelId=${novelId}`;
+                document.getElementById('generateBtn').href = `/novels/generation.html?novelId=${novelId}`;
+                document.getElementById('viewCatalogBtn').href = `/novels/catalog.html?novelId=${novelId}`;
+                
+                const defineBtn = document.getElementById('defineWorldviewBtn');
+                if (defineBtn) defineBtn.href = `/novels/new-simple.html?novelId=${novelId}`;
+            }
+        };
+        
+        // 加载小说详情
+        async function loadNovelDetail() {
+            try {
+                const response = await fetch(`/api/novels/${novelId}`);
+                if (response.ok) {
+                    const novel = await response.json();
+                    
+                    document.getElementById('novelTitle').textContent = novel.title || '未命名';
+                    document.getElementById('novelDescription').textContent = novel.description || '暂无描述';
+                    document.getElementById('novelStatus').textContent = getStatusText(novel.status);
+                    document.getElementById('novelStatus').className = 'badge bg-' + getStatusColor(novel.status);
+                    document.getElementById('novelGenre').textContent = novel.genre || '未设置';
+                    document.getElementById('totalChapters').textContent = novel.totalChapters || 0;
+                    document.getElementById('totalWords').textContent = formatNumber(novel.totalWords || 0);
+                    document.getElementById('completionRate').textContent = Math.round(novel.completionRate || 0) + '%';
+                    document.getElementById('completionBar').style.width = (novel.completionRate || 0) + '%';
+                    document.getElementById('createdAt').textContent = formatDate(novel.createdAt);
+                    document.getElementById('updatedAt').textContent = formatDate(novel.updatedAt);
+                }
+            } catch (error) {
+                console.error('加载小说详情失败:', error);
+            }
+        }
+        
+        // 加载章节列表
+        async function loadChapters() {
+            try {
+                const response = await fetch(`/api/novels/${novelId}/chapters`);
+                if (response.ok) {
+                    const chapters = await response.json();
+                    displayChapters(chapters);
+                }
+            } catch (error) {
+                console.error('加载章节列表失败:', error);
+            }
+        }
+        
+        // 显示章节列表
+        function displayChapters(chapters) {
+            const listElement = document.getElementById('chaptersList');
+            
+            if (chapters.length === 0) {
+                listElement.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-file-earmark-text" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="mt-3">暂无章节</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            listElement.innerHTML = chapters.map(chapter => `
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0">第${chapter.chapterNumber || 0}章: ${escapeHtml(chapter.title || '未命名')}</h6>
+                        <small class="text-muted">${formatNumber(chapter.wordCount || 0)}字</small>
+                    </div>
+                    <div>
+                        <a href="/novels/catalog.html?novelId=${novelId}&chapterId=${chapter.id}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>查看
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载角色列表
+        async function loadCharacters() {
+            try {
+                const response = await fetch(`/api/novels/${novelId}/characters`);
+                if (response.ok) {
+                    const characters = await response.json();
+                    displayCharacters(characters);
+                }
+            } catch (error) {
+                console.error('加载角色列表失败:', error);
+            }
+        }
+        
+        // 显示角色列表
+        function displayCharacters(characters) {
+            const listElement = document.getElementById('charactersList');
+            
+            if (characters.length === 0) {
+                listElement.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="mt-3">暂无角色</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            listElement.innerHTML = characters.map(char => `
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <h6 class="card-title">${escapeHtml(char.name || '未命名')}</h6>
+                        <p class="card-text small text-muted">${escapeHtml(char.description || '暂无描述')}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载地点列表
+        async function loadLocations() {
+            try {
+                const response = await fetch(`/api/novels/${novelId}/locations`);
+                if (response.ok) {
+                    const locations = await response.json();
+                    displayLocations(locations);
+                }
+            } catch (error) {
+                console.error('加载地点列表失败:', error);
+            }
+        }
+        
+        // 显示地点列表
+        function displayLocations(locations) {
+            const listElement = document.getElementById('locationsList');
+            
+            if (locations.length === 0) {
+                listElement.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-geo-alt" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="mt-3">暂无地点</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            listElement.innerHTML = locations.map(loc => `
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <h6 class="card-title">${escapeHtml(loc.name || '未命名')}</h6>
+                        <p class="card-text small text-muted">${escapeHtml(loc.description || '暂无描述')}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载世界观
+        async function loadWorldview() {
+            try {
+                const response = await fetch(`/api/metadata/${novelId}/worldview`);
+                if (response.ok) {
+                    const worldview = await response.json();
+                    displayWorldview(worldview);
+                }
+            } catch (error) {
+                console.error('加载世界观失败:', error);
+            }
+        }
+        
+        // 显示世界观
+        function displayWorldview(worldview) {
+            const contentElement = document.getElementById('worldviewContent');
+            
+            if (!worldview || !worldview.worldType) {
+                contentElement.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-globe" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="mt-3">世界观尚未定义</p>
+                        <a href="/novels/new-simple.html?novelId=${novelId}" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-lg me-2"></i>定义世界观
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            contentElement.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">世界类型</div>
+                    <div class="info-value">${escapeHtml(worldview.worldType)}</div>
+                </div>
+                ${worldview.geography ? `
+                <div class="info-item">
+                    <div class="info-label">地理设定</div>
+                    <div class="info-value">${escapeHtml(worldview.geography)}</div>
+                </div>
+                ` : ''}
+                ${worldview.socialStructure ? `
+                <div class="info-item">
+                    <div class="info-label">社会结构</div>
+                    <div class="info-value">${escapeHtml(worldview.socialStructure)}</div>
+                </div>
+                ` : ''}
+                ${worldview.culture ? `
+                <div class="info-item">
+                    <div class="info-label">文化设定</div>
+                    <div class="info-value">${escapeHtml(worldview.culture)}</div>
+                </div>
+                ` : ''}
+                ${worldview.rules ? `
+                <div class="info-item">
+                    <div class="info-label">世界规则</div>
+                    <div class="info-value">${escapeHtml(worldview.rules)}</div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        // 加载母题
+        async function loadThemes() {
+            try {
+                const response = await fetch(`/api/metadata/${novelId}/themes`);
+                if (response.ok) {
+                    const themes = await response.json();
+                    displayThemes(themes);
+                }
+            } catch (error) {
+                console.error('加载母题失败:', error);
+            }
+        }
+
+        // 显示母题
+        function displayThemes(themes) {
+            const listElement = document.getElementById('themesList');
+            
+            if (themes.length === 0) {
+                listElement.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-bookmark" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="mt-3">暂无母题</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            listElement.innerHTML = themes.map(t => `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold">
+                            ${escapeHtml(t.theme)} 
+                            ${t.scope === 'GLOBAL' ? 
+                                '<span class="badge bg-info">全文</span>' : 
+                                `<span class="badge bg-warning">第${t.chapterNumber}章</span>`}
+                            ${t.isApplied ? '<span class="badge bg-success">已应用</span>' : ''}
+                        </h6>
+                        <p class="card-text small mb-1"><strong>核心问题：</strong>${escapeHtml(t.coreQuestion)}</p>
+                        ${t.themeDescription ? `<p class="card-text small text-muted"><strong>描述：</strong>${escapeHtml(t.themeDescription)}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 工具函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN');
+        }
+        
+        function getStatusText(status) {
+            const texts = {
+                'DRAFT': '草稿',
+                'GENERATING': '生成中',
+                'COMPLETED': '已完成'
+            };
+            return texts[status] || status;
+        }
+        
+        function getStatusColor(status) {
+            const colors = {
+                'DRAFT': 'secondary',
+                'GENERATING': 'warning',
+                'COMPLETED': 'success'
+            };
+            return colors[status] || 'secondary';
+        }
+        
+        function createCharacter() {
+            // TODO: 实现创建角色
+            alert('创建角色功能待实现');
+        }
+        
+        function createLocation() {
+            // TODO: 实现创建地点
+            alert('创建地点功能待实现');
+        }
+    </script>
+</body>
+</html>

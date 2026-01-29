@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>目录浏览 - Your Mythos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <link href="/css/layout.css" rel="stylesheet">
+    <style>
+        .catalog-tree {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tree-item {
+            padding: 0.5rem 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tree-item:hover {
+            background: #f5f7fa;
+            border-radius: 6px;
+        }
+        
+        .tree-item.active {
+            background: #e0e7ff;
+            border-left: 3px solid #667eea;
+        }
+        
+        .tree-item-icon {
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+        
+        .tree-item-children {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        .tree-item.expanded .tree-item-children {
+            display: block;
+        }
+        
+        .tree-item-novel-header {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.25rem 0;
+        }
+        .tree-item-novel-header .tree-item-close {
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        .tree-item-novel-header .tree-item-close {
+            padding: 0.15rem 0.35rem;
+            border-radius: 4px;
+        }
+        .tree-item-novel-header .tree-item-close:hover {
+            color: #495057;
+            background: rgba(0,0,0,0.06);
+        }
+        .tree-item-close { display: none; }
+        .tree-item-novel.expanded .tree-item-close { display: inline-flex; align-items: center; }
+        .tree-item-novel .tree-item-icon.bi-chevron-right,
+        .tree-item-novel.expanded .tree-item-icon.bi-chevron-down { display: inline-block; }
+        .tree-item-novel .tree-item-icon.bi-chevron-down,
+        .tree-item-novel.expanded .tree-item-icon.bi-chevron-right { display: none; }
+        
+        .content-preview {
+            background: #fff;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .content-preview h1, .content-preview h2 {
+            color: #333;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .content-preview p {
+            line-height: 2;
+            margin-bottom: 1rem;
+            text-indent: 2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <header class="topbar">
+            <button class="topbar-toggle" onclick="toggleSidebar()">
+                <i class="bi bi-list"></i>
+            </button>
+            <div class="topbar-title">目录浏览</div>
+            <div class="topbar-actions">
+                <input type="text" class="form-control form-control-sm" id="searchInput" 
+                       placeholder="搜索章节..." style="width: 200px;">
+            </div>
+        </header>
+        
+        <div class="content-wrapper">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="catalog-tree">
+                        <div id="catalogNovelBar" class="mb-3" style="display: none;">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="text-muted small"><i class="bi bi-book me-1"></i>当前小说：<strong id="catalogNovelTitle"></strong></span>
+                                <a href="/novels/catalog.html" class="btn btn-sm btn-outline-secondary">返回小说列表</a>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">
+                            <i class="bi bi-list-ul me-2"></i><span id="catalogStructureLabel">目录结构</span>
+                        </h5>
+                        <div id="catalogTree">
+                            <div class="text-center py-5">
+                                <div class="loading-spinner"></div>
+                                <p class="text-muted mt-3">加载中...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="content-preview">
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-file-earmark-text" style="font-size: 3rem; opacity: 0.3;"></i>
+                            <p class="mt-3">选择左侧章节查看内容</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/catalog.js"></script>
+</body>
+</html>

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>实时生成 - Your Mythos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <link href="/css/layout.css" rel="stylesheet">
+    <style>
+        /* 竖屏直播模式样式 */
+        body.live-mode {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+        }
+        
+        .live-container {
+            max-width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 60px 20px 100px;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+        
+        .live-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .live-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .live-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+        }
+        
+        .live-content {
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 2;
+            font-size: 20px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+        }
+        
+        .live-content h1, .live-content h2 {
+            margin-top: 40px;
+            margin-bottom: 25px;
+            color: #fff;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .live-content h1 {
+            font-size: 28px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.5);
+            padding-bottom: 10px;
+        }
+        
+        .live-content h2 {
+            font-size: 24px;
+        }
+        
+        .live-content p {
+            margin-bottom: 20px;
+            text-align: justify;
+            text-indent: 2em;
+        }
+        
+        .live-content p:first-of-type {
+            text-indent: 0;
+        }
+        
+        .generation-indicator {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 1001;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .generation-indicator.generating {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .generation-indicator.completed {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { 
+                opacity: 1;
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            }
+            50% { 
+                opacity: 0.8;
+                box-shadow: 0 4px 20px rgba(16, 185, 129, 0.6);
+            }
+        }
+        
+        .control-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: 15px;
+            z-index: 1001;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            display: flex;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-panel button {
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .control-panel button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .display-speed-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0 1rem;
+        }
+        
+        .display-speed-control input[type="range"] {
+            width: 100px;
+        }
+        
+        .chapter-complete-animation {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            border-radius: 16px;
+            text-align: center;
+            animation: chapterComplete 0.5s ease-out;
+        }
+        
+        .chapter-complete-content {
+            color: #fff;
+        }
+        
+        .chapter-complete-content i {
+            font-size: 3rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+            animation: scaleIn 0.5s ease-out;
+        }
+        
+        .chapter-complete-content h2 {
+            font-size: 2rem;
+            margin: 1rem 0;
+            animation: slideUp 0.5s ease-out 0.2s both;
+        }
+        
+        @keyframes chapterComplete {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 标准模式美化 */
+        .generation-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+        
+        .generation-header h2 {
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .param-card {
+            border-left: 4px solid #667eea;
+        }
+        
+        .progress-card {
+            border-left: 4px solid #10b981;
+        }
+        
+        .content-card {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        /* 三栏布局 */
+        .three-column-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            height: calc(100vh - 150px);
+            min-height: 600px;
+            gap: 1px;
+            background: #e5e7eb;
+        }
+        
+        /* Chat 交互栏（左侧） */
+        .chat-panel {
+            flex: 0 0 25%;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            padding: 16px 20px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .chat-header h3 {
+            font-size: 1.125rem;
+            color: #1f2937;
+            margin: 0;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .chat-input-area {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .chat-message.user {
+            background: #e0f2fe;
+        }
+        
+        .chat-message.assistant {
+            background: #f3f4f6;
+        }
+        
+        .chat-message-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+        
+        /* 规划栏（中间） */
+        .planning-panel {
+            flex: 0 0 30%;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            overflow: hidden;
+        }
+        
+        .planning-header {
+            padding: 16px 20px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .planning-header h3 {
+            font-size: 1.125rem;
+            color: #1f2937;
+            margin: 0;
+        }
+        
+        .planning-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .planning-footer {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .planning-footer button {
+            width: 100%;
+        }
+        
+        /* 小说内容栏（右侧） */
+        .content-panel {
+            flex: 0 0 45%;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            overflow: hidden;
+        }
+        
+        .content-header {
+            padding: 16px 20px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content-header h3 {
+            font-size: 1.125rem;
+            color: #1f2937;
+            margin: 0;
+        }
+        
+        .content-display {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            line-height: 2;
+            font-size: 16px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: #1f2937;
+            transition: overflow-y 0.3s ease;
+        }
+        
+        .content-display.scroll-locked {
+            overflow-y: hidden;
+        }
+        
+        .content-display.scroll-locked .content-inner {
+            overflow-y: auto;
+            max-height: 100%;
+            padding-right: 10px;
+        }
+        
+        .content-inner {
+            min-height: 100%;
+        }
+        
+        .content-display h1, .content-display h2 {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            color: #1f2937;
+            font-weight: 600;
+        }
+        
+        .content-display h1 {
+            font-size: 24px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .content-display h2 {
+            font-size: 20px;
+        }
+        
+        .content-display p {
+            margin-bottom: 16px;
+            text-align: justify;
+            text-indent: 2em;
+        }
+        
+        .content-display p:first-of-type {
+            text-indent: 0;
+        }
+        
+        .content-history-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .content-history-controls button {
+            padding: 4px 12px;
+            font-size: 0.875rem;
+        }
+        
+        /* 美化对齐 */
+        .chat-panel,
+        .planning-panel,
+        .content-panel {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .chat-header,
+        .planning-header,
+        .content-header {
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .chat-input-area,
+        .planning-footer {
+            box-shadow: 0 -1px 2px rgba(0,0,0,0.05);
+        }
+        
+        /* 统计信息卡片在内容栏中的样式 */
+        .content-panel .progress-card {
+            border-radius: 8px;
+            margin: 8px;
+        }
+        
+        .content-panel .progress-card .card-body {
+            padding: 0.5rem 0.75rem;
+        }
+        
+        /* 统一间距 */
+        .chat-messages,
+        .planning-content,
+        .content-display {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        
+        .chat-messages::-webkit-scrollbar,
+        .planning-content::-webkit-scrollbar,
+        .content-display::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track,
+        .planning-content::-webkit-scrollbar-track,
+        .content-display::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb,
+        .planning-content::-webkit-scrollbar-thumb,
+        .content-display::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .planning-content::-webkit-scrollbar-thumb:hover,
+        .content-display::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .no-planning {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+        
+        .plan-info {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .plan-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .plan-info-content {
+            flex: 1;
+        }
+        
+        .plan-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .plan-description {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        
+        .plan-state-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        
+        .plan-state-badge.todo { background: #e5e7eb; color: #4b5563; }
+        .plan-state-badge.in_progress { background: #dbeafe; color: #1d4ed8; }
+        .plan-state-badge.done { background: #d1fae5; color: #059669; }
+        .plan-state-badge.abandoned { background: #fee2e2; color: #dc2626; }
+        
+        .subtasks-section {
+            margin-top: 16px;
+        }
+        
+        .subtasks-section h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .subtask-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .subtask-item {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .subtask-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        
+        .subtask-index {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            background: #f3f4f6;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        
+        .subtask-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+        
+        .subtask-icon.todo { background: #e5e7eb; color: #6b7280; }
+        .subtask-icon.in_progress { background: #dbeafe; color: #1d4ed8; }
+        .subtask-icon.done { background: #d1fae5; color: #059669; }
+        .subtask-icon.abandoned { background: #fee2e2; color: #dc2626; }
+        
+        .subtask-details {
+            padding-left: 0;
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .subtask-name {
+            flex: 1;
+            min-width: 0;
+            font-weight: 500;
+            color: #1f2937;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .subtask-description {
+            font-size: 0.85rem;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        
+        .subtask-detailed-content {
+            font-size: 0.85rem;
+            color: #4b5563;
+            padding: 8px 10px;
+            background: #f9fafb;
+            border-radius: 4px;
+            border-left: 3px solid #3b82f6;
+            line-height: 1.5;
+        }
+        
+        .subtask-word-count {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+        
+        .field-label {
+            font-weight: 500;
+            color: #4b5563;
+        }
+        
+        .subtask-outcome {
+            font-size: 0.85rem;
+            color: #059669;
+            font-style: italic;
+        }
+        
+        .subtask-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .subtask-btn {
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+        
+        .subtask-btn:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: #1f2937;
+        }
+        
+        .subtask-item.subtask-pending {
+            background: #fff7ed;
+            border: 2px solid #fb923c;
+            border-radius: 8px;
+            padding: 12px 16px;
+            animation: pulse-border 2s infinite;
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% {
+                border-color: #fb923c;
+                box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.4);
+            }
+            50% {
+                border-color: #f97316;
+                box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.2);
+            }
+        }
+        
+        .subtask-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .three-column-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .chat-panel,
+            .planning-panel,
+            .content-panel {
+                flex: none;
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body id="mainBody">
+    <script src="/js/app.js"></script>
+    <div class="generation-indicator" id="generationIndicator" style="display: none;">
+        <i class="bi bi-arrow-repeat" id="indicatorIcon"></i>
+        <span id="indicatorText">生成中...</span>
+    </div>
+    
+    <!-- 标准模式 -->
+    <div id="standardMode">
+        <nav class="navbar navbar-expand-lg navbar-dark" style="display: none;">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">
+                    <i class="bi bi-book-half me-2"></i>Your Mythos
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/novels.html">
+                        <i class="bi bi-journal-text me-1"></i>我的小说
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="main-content">
+            <div class="content-wrapper">
+                <div class="main-container fade-in">
+                <div class="generation-header">
+                    <h2>
+                        <i class="bi bi-magic me-2"></i>生成小说: <span id="novelTitle">加载中...</span>
+                    </h2>
+                    <p class="mb-0 mt-2 opacity-75">实时生成，即时查看创作内容</p>
+                </div>
+                
+                <!-- 三栏布局 -->
+                <div class="three-column-container">
+                    <!-- 左侧：Chat 交互栏 -->
+                    <div class="chat-panel">
+                        <div class="chat-header">
+                            <h3><i class="bi bi-chat-dots me-2"></i>交互对话</h3>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-chat-dots" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="mt-3">对话记录将显示在这里</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <div class="input-group mb-2">
+                                <textarea class="form-control" id="userMessageInput" rows="2" placeholder="输入您的指令或回复..." style="resize: none;"></textarea>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary flex-fill" type="button" id="sendMessageBtn" onclick="sendUserMessage()">
+                                    <i class="bi bi-send-fill me-1"></i>发送
+                                </button>
+                                <button class="btn btn-outline-warning" onclick="togglePauseResume()" id="pauseResumeBtn" disabled>
+                                    <i class="bi bi-pause-fill" id="pauseResumeIcon"></i>
+                                    <span id="pauseResumeText">暂停</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 中间：规划栏 -->
+                    <div class="planning-panel">
+                        <div class="planning-header">
+                            <h3><i class="bi bi-lightbulb me-2"></i>规划与思考</h3>
+                        </div>
+                        <div class="planning-content" id="planningContent">
+                            <div class="no-planning">
+                                <i class="bi bi-lightbulb" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="mt-3">规划信息将显示在这里</p>
+                            </div>
+                        </div>
+                        <div class="planning-footer">
+                            <button class="btn btn-primary" id="generatePlanningBtn" onclick="startGeneration()" disabled>
+                                <i class="bi bi-lightbulb me-1"></i>生成规划
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：小说内容栏 -->
+                    <div class="content-panel">
+                        <div class="content-header">
+                            <h3><i class="bi bi-file-earmark-text me-2"></i>小说内容</h3>
+                            <div class="content-history-controls">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="showContentHistory()" id="historyBtn">
+                                    <i class="bi bi-clock-history me-1"></i>历史
+                                </button>
+                            </div>
+                        </div>
+                        <div class="content-display" id="generatedContent" onmouseenter="lockContentScroll()" onmouseleave="unlockContentScroll()">
+                            <div class="content-inner">
+                                <div class="text-center text-muted py-5">
+                                    <i class="bi bi-file-earmark-text" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="mt-3">生成的小说内容将显示在这里</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 生成统计信息 -->
+                        <div class="card mt-2 mx-2 mb-2 progress-card" style="font-size: 0.8rem;">
+                            <div class="card-header py-1 px-2" style="font-size: 0.85rem;">
+                                <i class="bi bi-bar-chart me-1"></i>生成统计
+                            </div>
+                            <div class="card-body py-1 px-2">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted" style="font-size: 0.75rem;">当前章节:</span>
+                                    <span class="fw-bold" id="currentChapter" style="font-size: 0.85rem;">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted" style="font-size: 0.75rem;">当前字数:</span>
+                                    <span class="fw-bold" id="currentWords" style="font-size: 0.85rem;">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted" style="font-size: 0.75rem;">总章节数:</span>
+                                    <span class="fw-bold" id="totalChapters" style="font-size: 0.85rem;">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted" style="font-size: 0.75rem;">总字数:</span>
+                                    <span class="fw-bold" id="totalWords" style="font-size: 0.85rem;">0</span>
+                                </div>
+                                <hr class="my-1">
+                                <div id="currentStep" class="text-muted" style="font-size: 0.7rem;">
+                                    <i class="bi bi-hourglass-split me-1"></i>等待开始生成...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 母题管理 -->
+                <div class="card mb-4 mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-journal-bookmark me-2"></i>母题管理 (Mythos)</span>
+                        <button class="btn btn-sm btn-primary" onclick="showAddThemeModal()">
+                            <i class="bi bi-plus-circle me-1"></i>添加新母题
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="themeList" class="list-group list-group-flush">
+                            <div class="text-center text-muted py-3">
+                                <p class="mb-0">正在加载母题...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 直播模式 -->
+    <div id="liveMode" style="display: none;">
+        <div class="live-container">
+            <div id="liveContent" class="live-content">
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-phone" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <p class="mt-3">正在进入直播模式...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <button class="btn btn-outline-light" onclick="toggleLiveMode()">
+                <i class="bi bi-arrow-left me-2"></i>返回标准模式
+            </button>
+            <div class="display-speed-control text-white-50 small">
+                <span>速度:</span>
+                <input type="range" class="form-range mx-2" min="10" max="200" step="10" value="50" onchange="setDisplaySpeed(this.value)">
+                <span id="displaySpeedValue">50ms</span>
+            </div>
+            <button class="btn btn-warning" id="livePauseBtn" onclick="pauseGeneration()">
+                <i class="bi bi-pause-fill"></i>
+            </button>
+            <button class="btn btn-danger" id="liveCancelBtn" onclick="cancelGeneration()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 母题弹窗 -->
+    <div class="modal fade" id="themeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="themeModalTitle">添加新母题</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="themeForm">
+                        <input type="hidden" id="themeId">
+                        <div class="mb-3">
+                            <label class="form-label">核心母题</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="themeName" placeholder="例如：权力是否必然腐蚀善意" required>
+                                <button class="btn btn-outline-secondary" type="button" onclick="generateThemeField('theme')">AI生成</button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">核心问题</label>
+                            <div class="input-group">
+                                <textarea class="form-control" id="themeQuestion" rows="2" placeholder="例如：当你拥有改变世界的能力，你还能否保持善良？" required></textarea>
+                                <button class="btn btn-outline-secondary" type="button" onclick="generateThemeField('question')">AI生成</button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">母题描述</label>
+                            <div class="input-group">
+                                <textarea class="form-control" id="themeDescription" rows="3" placeholder="母题详细描述"></textarea>
+                                <button class="btn btn-outline-secondary" type="button" onclick="generateThemeField('description')">AI生成</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">作用范围</label>
+                                <select class="form-select" id="themeScope" onchange="toggleChapterInput()">
+                                    <option value="GLOBAL">全文母题</option>
+                                    <option value="CHAPTER">章节母题</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3" id="chapterInputContainer" style="display: none;">
+                                <label class="form-label">章节号</label>
+                                <input type="number" class="form-control" id="themeChapterNumber" min="1">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTheme()">保存母题</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/generation.js"></script>
+</body>
+</html>

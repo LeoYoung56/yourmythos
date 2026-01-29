@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: your-mythos
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/yourmythos?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+  
+  sql:
+    init:
+      mode: never
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+  
+  websocket:
+    allowed-origins: "*"
+
+server:
+  port: 8080
+
+# A2A配置
+agentscope:
+  a2a:
+    server:
+      enabled: true
+      card:
+        name: Your Mythos Agent System
+        description: 多Agent协作的小说创作系统
+        provider:
+          organization: Your Mythos
+          url: http://localhost:8080
+        documentation-url: http://localhost:8080
+    # Nacos配置（可选，用于服务发现）
+    nacos:
+      enabled: ${NACOS_ENABLED:false}
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+    # 治理配置（开关控制）
+    governance:
+      switches:
+        # 格式: CallerAgent: { SubAgentToolName: enabled }
+        # GLOBAL:
+        #   query_character: true
+
+logging:
+  level:
+    io.agentscope: DEBUG
+    org.springframework.web: INFO
+    io.agentscope.yourmythos.service.ObservabilityService: INFO
+    io.agentscope.yourmythos.hook.ObservabilityHook: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# HITL配置
+yourmythos:
+  hitl:
+    enabled: true
+    min-words-before-hitl: 5000
+    trigger-probability: 0.3
+    force-on-new-chapter: false
+    force-on-new-character: true
+    force-on-major-plot-turn: true
+
+  # Embedding配置
+  embedding:
+    api-key: ${DASHSCOPE_API_KEY:} # Embedding模型的API Key
+    model-name: text-embedding-v3 # Embedding模型名称
+
+  # 模型配置（支持灵活切换模型提供商）
+  model:
+    # API Key 配置（通过环境变量 DASHSCOPE_API_KEY 设置）
+    api-key: ${DASHSCOPE_API_KEY:}
+    
+    # 模型提供商：dashscope（阿里百炼云）
+    provider: dashscope
+    
+    # 默认模型名称（DashScope 模型）
+    default-model: glm-4.7
+    
+    # 每个 Agent 的模型配置（可选，覆盖默认模型）
+    # agent-models:
+    #   CharacterAgent: qwen-max
+    #   PlotAgent: qwen-plus
