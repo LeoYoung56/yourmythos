@@ -91,7 +91,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithNullScheduleConfig() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -288,7 +288,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithCronScheduleMode() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -326,7 +326,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithFixedDelayScheduleMode() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -345,7 +345,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithNoneScheduleMode() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -370,7 +370,7 @@ class XxlJobAgentSchedulerTest {
         AtomicInteger successCount = new AtomicInteger(0);
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         for (int i = 0; i < threadCount; i++) {
             final int index = i;
@@ -409,7 +409,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testShutdownClearsAllTasks() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig1 =
                 RuntimeAgentConfig.builder()
@@ -445,7 +445,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testMultipleGetScheduledAgent() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -468,7 +468,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testGetAllScheduleAgentTasksReturnsNewList() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -491,7 +491,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithDifferentModelConfigs() {
         DashScopeModelConfig modelConfig1 =
-                DashScopeModelConfig.builder().apiKey("test-key-1").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key-1").modelName("qwen-flash").build();
 
         DashScopeModelConfig modelConfig2 =
                 DashScopeModelConfig.builder().apiKey("test-key-2").modelName("qwen-plus").build();
@@ -522,7 +522,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithLongAgentName() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         String longName = "A".repeat(200); // Very long name
 
@@ -542,7 +542,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithSpecialCharactersInName() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         String specialName = "Test-Agent_123!@#";
 
@@ -572,7 +572,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleAfterScheduleAndGet() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig1 =
                 RuntimeAgentConfig.builder()
@@ -604,7 +604,7 @@ class XxlJobAgentSchedulerTest {
     @Test
     void testScheduleWithRegistryJobHandlerException() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()

@@ -993,12 +993,19 @@ public class PlanNotebook implements StateModule {
      * <p>Handles null values by providing defaults: empty strings for description and outcome,
      * "Unnamed Subtask" for missing names.
      *
-     * @param subtaskMap Map containing "name", "description", and "expected_outcome" keys
+     * @param subtaskMap Map containing subtask fields:
+     *                   - "name" (内容概括)
+     *                   - "description" (内容预期)
+     *                   - "detailed_content" (具体内容)
+     *                   - "expected_word_count" (预期字数)
+     *                   - "expected_outcome" (legacy field)
      * @return A SubTask object with validated fields
      */
     private SubTask mapToSubTask(Map<String, Object> subtaskMap) {
         String subtaskName = (String) subtaskMap.get("name");
         String subtaskDesc = (String) subtaskMap.get("description");
+        String detailedContent = (String) subtaskMap.get("detailed_content");
+        Object wordCountObj = subtaskMap.get("expected_word_count");
         String subtaskOutcome = (String) subtaskMap.get("expected_outcome");
 
         // Validate and set defaults
@@ -1008,11 +1015,29 @@ public class PlanNotebook implements StateModule {
         if (subtaskDesc == null) {
             subtaskDesc = "";
         }
+        if (detailedContent == null) {
+            detailedContent = "";
+        }
         if (subtaskOutcome == null) {
             subtaskOutcome = "";
         }
 
-        return new SubTask(subtaskName, subtaskDesc, subtaskOutcome);
+        // Parse expected_word_count
+        Integer expectedWordCount = null;
+        if (wordCountObj != null) {
+            if (wordCountObj instanceof Number) {
+                expectedWordCount = ((Number) wordCountObj).intValue();
+            } else if (wordCountObj instanceof String) {
+                try {
+                    expectedWordCount = Integer.parseInt((String) wordCountObj);
+                } catch (NumberFormatException e) {
+                    // Ignore invalid number
+                }
+            }
+        }
+
+        return new SubTask(
+                subtaskName, subtaskDesc, detailedContent, expectedWordCount, subtaskOutcome);
     }
 
     private void validateCurrentPlan() {

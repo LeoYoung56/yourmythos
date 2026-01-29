@@ -23,10 +23,10 @@ spring:
 # Set DASHSCOPE_API_KEY environment variable or configure here
 dashscope:
   api-key: ${DASHSCOPE_API_KEY}
-  model-name: qwen-plus
+  model-name: qwen3-max-preview
 
 # Logging
 logging:
   level:
-    io.agentscope: INFO
+    io.agentscope: DEBUG
     io.agentscope.examples: DEBUG

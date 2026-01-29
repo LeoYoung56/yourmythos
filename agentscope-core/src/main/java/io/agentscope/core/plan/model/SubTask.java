@@ -46,8 +46,20 @@ public class SubTask {
     private static final DateTimeFormatter FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** 内容概括 - Task name/summary. */
     private String name;
+
+    /** 内容预期 - What the reader should get from this subtask (merged description + outcome). */
     private String description;
+
+    /** 具体内容 - Detailed content with specific information (names, ages, world settings, plot).
+     *  This is execution guidance, not actual writing. Can be regenerated independently. */
+    private String detailedContent;
+
+    /** 预期字数 - Expected word count for this subtask. */
+    private Integer expectedWordCount;
+
+    /** Legacy field for backward compatibility - now part of description (内容预期). */
     private String expectedOutcome;
 
     @JsonIgnore private String outcome;
@@ -63,18 +75,40 @@ public class SubTask {
     }
 
     /**
-     * Create a new subtask.
+     * Create a new subtask (legacy constructor for backward compatibility).
      *
      * @param name            The subtask name (should be concise, not exceed 10
      *                        words)
-     * @param description     The detailed description including constraints and
-     *                        targets
-     * @param expectedOutcome The expected outcome, specific and measurable
+     * @param description     The content expectation (内容预期) - what reader should get
+     * @param expectedOutcome The expected outcome (legacy, kept for backward compatibility)
      */
     public SubTask(String name, String description, String expectedOutcome) {
         this();
         this.name = name;
         this.description = description;
+        this.expectedOutcome = expectedOutcome;
+    }
+
+    /**
+     * Create a new subtask with all fields.
+     *
+     * @param name              The subtask name (内容概括) - concise summary
+     * @param description       The content expectation (内容预期) - what reader should get
+     * @param detailedContent   The detailed content (具体内容) - specific execution guidance
+     * @param expectedWordCount The expected word count (预期字数)
+     * @param expectedOutcome   The expected outcome (legacy, optional)
+     */
+    public SubTask(
+            String name,
+            String description,
+            String detailedContent,
+            Integer expectedWordCount,
+            String expectedOutcome) {
+        this();
+        this.name = name;
+        this.description = description;
+        this.detailedContent = detailedContent;
+        this.expectedWordCount = expectedWordCount;
         this.expectedOutcome = expectedOutcome;
     }
 
@@ -137,12 +171,16 @@ public class SubTask {
         StringBuilder sb = new StringBuilder();
         sb.append(toOneLineMarkdown()).append("\n");
         sb.append("\t- Created At: ").append(createdAt != null ? createdAt : "N/A").append("\n");
-        sb.append("\t- Description: ")
-                .append(description != null ? description : "N/A")
-                .append("\n");
-        sb.append("\t- Expected Outcome: ")
-                .append(expectedOutcome != null ? expectedOutcome : "N/A")
-                .append("\n");
+        sb.append("\t- 内容预期: ").append(description != null ? description : "N/A").append("\n");
+        if (detailedContent != null && !detailedContent.isEmpty()) {
+            sb.append("\t- 具体内容: ").append(detailedContent).append("\n");
+        }
+        if (expectedWordCount != null && expectedWordCount > 0) {
+            sb.append("\t- 预期字数: ").append(expectedWordCount).append("\n");
+        }
+        if (expectedOutcome != null && !expectedOutcome.isEmpty()) {
+            sb.append("\t- Expected Outcome: ").append(expectedOutcome).append("\n");
+        }
         sb.append("\t- State: ").append(state.getValue());
 
         if (state == SubTaskState.DONE) {
@@ -192,6 +230,42 @@ public class SubTask {
      */
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    /**
+     * Gets the detailed content (具体内容) for this subtask.
+     *
+     * @return The detailed content with specific execution guidance
+     */
+    public String getDetailedContent() {
+        return detailedContent;
+    }
+
+    /**
+     * Sets the detailed content (具体内容) for this subtask.
+     *
+     * @param detailedContent The detailed content with specific execution guidance
+     */
+    public void setDetailedContent(String detailedContent) {
+        this.detailedContent = detailedContent;
+    }
+
+    /**
+     * Gets the expected word count (预期字数) for this subtask.
+     *
+     * @return The expected word count, or null if not specified
+     */
+    public Integer getExpectedWordCount() {
+        return expectedWordCount;
+    }
+
+    /**
+     * Sets the expected word count (预期字数) for this subtask.
+     *
+     * @param expectedWordCount The expected word count
+     */
+    public void setExpectedWordCount(Integer expectedWordCount) {
+        this.expectedWordCount = expectedWordCount;
     }
 
     /**

@@ -114,7 +114,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithDefaultScheduleConfig() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -143,7 +143,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithNullScheduleConfig() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -158,7 +158,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithEmptyAgentName() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -173,7 +173,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testCancel() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -201,7 +201,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testGetScheduledAgent() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -247,7 +247,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testGetAllScheduleAgentTasksAfterScheduling() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig1 =
                 RuntimeAgentConfig.builder()
@@ -276,7 +276,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleAlreadyScheduledTask() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -302,7 +302,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithAgentConfigConversion() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         // Create a non-RuntimeAgentConfig instance using builder
         AgentConfig agentConfig =
@@ -323,7 +323,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithWhitespaceOnlyName() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         // Should throw exception for whitespace-only names
         assertThrows(
@@ -339,7 +339,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testPauseAndResume() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -384,7 +384,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithNoneScheduleMode() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
@@ -404,7 +404,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithSpecialCharactersInName() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         String specialName = "Test-Agent_123!@#";
 
@@ -426,7 +426,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithLongAgentName() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
 
         String longName = "A".repeat(200); // Very long name
 
@@ -448,7 +448,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithDifferentModelConfigs() {
         DashScopeModelConfig modelConfig1 =
-                DashScopeModelConfig.builder().apiKey("test-key-1").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key-1").modelName("qwen-flash").build();
 
         DashScopeModelConfig modelConfig2 =
                 DashScopeModelConfig.builder().apiKey("test-key-2").modelName("qwen-plus").build();
@@ -526,7 +526,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleFixedRate() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("FixedRateAgent")
@@ -544,7 +544,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleFixedDelay() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("FixedDelayAgent")
@@ -562,7 +562,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleFixedRateWithInvalidValue() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("InvalidFixedRateAgent")
@@ -590,7 +590,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleFixedDelayWithInvalidValue() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("InvalidFixedDelayAgent")
@@ -618,7 +618,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleCronWithInvalidValue() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("InvalidCronAgent")
@@ -646,7 +646,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithInitialDelay() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("InitialDelayAgent")
@@ -664,7 +664,7 @@ class QuartzAgentSchedulerTest {
     @Test
     void testScheduleWithZoneId() {
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("ZoneIdAgent")
@@ -693,7 +693,7 @@ class QuartzAgentSchedulerTest {
                 .scheduleJob(any(JobDetail.class), any(Trigger.class));
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("FailAgent")
@@ -721,7 +721,7 @@ class QuartzAgentSchedulerTest {
         // So we schedule successfully, then mock deleteJob failure.
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("CancelFailAgent")
@@ -748,7 +748,7 @@ class QuartzAgentSchedulerTest {
                 QuartzAgentScheduler.builder().scheduler(mockScheduler).build();
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("PauseFailAgent")
@@ -775,7 +775,7 @@ class QuartzAgentSchedulerTest {
                 QuartzAgentScheduler.builder().scheduler(mockScheduler).build();
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("ResumeFailAgent")
@@ -802,7 +802,7 @@ class QuartzAgentSchedulerTest {
                 QuartzAgentScheduler.builder().scheduler(mockScheduler).build();
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("StatusFailAgent")
@@ -848,7 +848,7 @@ class QuartzAgentSchedulerTest {
                 QuartzAgentScheduler.builder().scheduler(mockScheduler).build();
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("InterruptAgent")
@@ -873,7 +873,7 @@ class QuartzAgentSchedulerTest {
                 QuartzAgentScheduler.builder().scheduler(mockScheduler).build();
 
         DashScopeModelConfig modelConfig =
-                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-max").build();
+                DashScopeModelConfig.builder().apiKey("test-key").modelName("qwen-flash").build();
         RuntimeAgentConfig agentConfig =
                 RuntimeAgentConfig.builder()
                         .name("InterruptFailAgent")

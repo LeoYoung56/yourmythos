@@ -79,7 +79,7 @@ public class MyCustomProducer {
         // Override default Model bean
         return DashScopeChatModel.builder()
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .modelName("qwen-max")
+                .modelName("qwen-flash")
                 .temperature(0.8)
                 .build();
     }
